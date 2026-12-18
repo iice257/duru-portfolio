@@ -28,15 +28,35 @@ const boot = () => {
   scr = loop('bandpass', 900, 2.2)
 }
 
+let muted = false // the visitor switched the sound off themselves, so nothing turns it back on for them
+
 export const toggleSound = () => {
   boot()
   const sound = !store.get().sound
+  muted = !sound
   store.set({ sound })
   if (sound) void ctx!.resume().then(() => sfx.snap())
   else { hiss.gain.value = 0; scr.g.gain.value = 0 }
 }
 
 const on = () => ctx && store.get().sound
+
+let waiting = false
+/** the record asks for sound when it comes into view. Browsers allow it once the visitor has touched the page;
+ *  before that, the first tap or key while the record is in view starts it. */
+export const autoSound = (inView: () => boolean) => {
+  if (store.get().sound || muted) return
+  const go = () => {
+    if (!inView() || store.get().sound || muted) return
+    boot(); store.set({ sound: true }); void ctx!.resume()
+  }
+  if ((navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? !!ctx) return go()
+  if (waiting) return
+  waiting = true
+  const first = () => { waiting = false; removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); go() }
+  addEventListener('pointerdown', first, true)
+  addEventListener('keydown', first, true)
+}
 const burst = (dur: number, freq: number, q: number, vol: number, at = 0, type: BiquadFilterType = 'bandpass') => {
   if (!on()) return
   const t = ctx!.currentTime + at
@@ -93,12 +113,13 @@ export const music = (speed: number, want: boolean, dt: number) => {
     ctx!.createMediaElementSource(song).connect(songGain).connect(out)
   }
   const t = ctx!.currentTime
-  songGain.gain.setTargetAtTime(audible ? 0.9 : 0, t, audible ? 0.25 : 0.12)
+  // fades: about two seconds in, a second and a half out
+  songGain.gain.setTargetAtTime(audible ? 0.9 : 0, t, audible ? 0.55 : 0.4)
   if (audible) {
     quietFor = 0
     // the record's speed bends the song: slow it by hand and it drags, spin it and it runs
     const rate = Math.abs(speed - 1) < 0.05 ? 1 : Math.min(2.5, Math.max(0.5, speed))
     if (Math.abs(song.playbackRate - rate) > 0.01) song.playbackRate = rate
     if (song.paused) void song.play().catch(() => {})
-  } else if (!song.paused && (quietFor += dt) > 1.2) song.pause()
+  } else if (!song.paused && (quietFor += dt) > 2.5) song.pause()
 }

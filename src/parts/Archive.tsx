@@ -4,7 +4,7 @@ import VariableProximity from '../bits/VariableProximity'
 import { clamp, lenis, reduced, store, view } from '../core'
 import { LINKS } from '../data'
 import { useSeen, useTick } from '../hooks'
-import { music, sfx, toggleSound } from '../sound'
+import { autoSound, music, sfx, toggleSound } from '../sound'
 import { Mono, Ring } from './Seal'
 
 const PH: [string, number][] = [['mirror', 0.56], ['desk', 0.75], ['warning', 1.32], ['laptop', 0.56], ['watch', 0.82], ['font', 1.36], ['gym', 0.56], ['room', 0.56], ['mic', 1.3], ['plates', 0.62]]
@@ -16,11 +16,18 @@ export function Archive() {
   const [ref, seen] = useSeen<HTMLDivElement>()
   const wheel = useRef<HTMLDivElement>(null), disc = useRef<HTMLDivElement>(null), deck = useRef<HTMLDivElement>(null)
   const [play, setPlay] = useState(!reduced)
+  const was = useRef(false)
   const s = useRef({ a: 0, v: 0, hand: false, last: 0, id: -1, mode: 'disc' as 'disc' | 'ring', x: 0, push: 0 })
 
   useTick(dt => {
     const q = s.current
-    music(q.v / RPM, !!seen.current && play, dt)
+    // reaching the record starts the song; leaving it fades it out
+    const r = seen.current ? deck.current!.getBoundingClientRect() : null
+    const near = !!r && r.top < view.h * 0.7 && r.bottom > view.h * 0.3
+    const arrived = near && !was.current
+    was.current = near
+    if (arrived) autoSound(() => was.current)
+    music(q.v / RPM, near && play, dt)
     if (!seen.current) { if (q.v) { q.v = 0; sfx.vinyl(0, false) } return }
     if (q.hand) { q.v = q.push / Math.max(dt, 0.001); q.a += q.push; q.push = 0 }
     else {
