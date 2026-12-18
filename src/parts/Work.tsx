@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import DecryptedText from '../bits/DecryptedText'
 import { coarse, store, view } from '../core'
 import { byId, layers, PROJECTS } from '../data'
-import { gl } from '../gl'
+import { gl, goto } from '../gl'
 import { useStore, useTick } from '../hooks'
 import { sfx } from '../sound'
 
@@ -21,7 +21,10 @@ export function DomeUI() {
   return (
     <div className="dome-ui" ref={ref} data-on="false">
       <div className="dome-name">{name && <DecryptedText key={name} text={name} animateOn="view" speed={26} maxIterations={7} sequential={false} />}</div>
-      <p className="hint">{coarse ? 'swipe to turn. tap to pull one out.' : 'drag to turn. click to pull one out.'}</p>
+      <div className="dome-side">
+        <p className="hint">{coarse ? 'drag to turn. tap to pull one out.' : 'drag to turn. click to pull one out.'}</p>
+        <button type="button" className="skip" onClick={() => { sfx.tick(); goto((document.getElementById('me')?.offsetTop ?? 0) + view.h * 1.5, 1.8) }}>Next <i aria-hidden="true">↓</i></button>
+      </div>
     </div>
   )
 }

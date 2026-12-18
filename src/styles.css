@@ -71,18 +71,19 @@ img { display: block; max-width: 100%; user-select: none; }
 .col:nth-child(2n) { animation-direction: reverse; animation-duration: 60s; }
 .col:nth-child(3) { animation-duration: 45s; }
 @keyframes up { from { transform: translateY(-6%); } to { transform: translateY(-56%); } }
-.col button { display: block; transition: transform .6s var(--out); transform-style: preserve-3d; }
-.col img { width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 5px; box-shadow: 0 26px 44px -26px rgba(0, 0, 0, .42); transition: box-shadow .6s var(--out); }
+.col button { display: block; transform-style: preserve-3d; pointer-events: auto; }
+/* the wall and columns share the tiles' 3D plane, so they must not take part in hit testing, or the hover flickers between them */
+.wall, .col { pointer-events: none; }
+.col img { width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 5px; box-shadow: 0 26px 44px -26px rgba(0, 0, 0, .42); transition: transform .6s var(--out), box-shadow .6s var(--out); pointer-events: none; }
 @media (hover: hover) {
   .wall:hover .col { animation-play-state: paused; }
-  .col button:hover { transform: translateZ(90px) scale(1.04); transition-duration: .35s; }
-  .col button:hover img { box-shadow: 0 90px 70px -40px rgba(0, 0, 0, .38); }
+  /* the image lifts, the button stays put, so the hover target never slides out from under the cursor */
+  .col button:hover img { transform: translateZ(90px) scale(1.04); box-shadow: 0 90px 70px -40px rgba(0, 0, 0, .38); transition-duration: .35s; }
 }
 
 /* ---------- 3D canvas ---------- */
 .gl { position: fixed; inset: 0; z-index: 10; visibility: hidden; overflow: hidden; background: var(--dark); pointer-events: none; }
-.gl canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-html.locked .gl canvas { touch-action: none; }
+.gl canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .gl-spark { position: absolute; inset: 0; pointer-events: none; }
 .work-track { position: relative; height: 420vh; background: var(--dark); }
 
@@ -91,6 +92,12 @@ html.locked .gl canvas { touch-action: none; }
 .dome-name { font-size: clamp(38px, 6.4vw, 132px); line-height: .95; font-weight: 600; letter-spacing: -.055em; opacity: 0; transition: opacity .3s; text-shadow: 0 4px 40px rgba(0, 0, 0, .7); }
 .dome-ui[data-hot='true'] .dome-name { opacity: 1; }
 .hint { font: 400 13px/1.4 var(--mono); color: rgba(255, 255, 255, .62); }
+.dome-side { display: flex; align-items: center; gap: 22px; }
+.skip { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 18px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font: 400 13px/1 var(--mono); transition: background .25s, color .25s, border-color .25s, scale .3s var(--out); }
+.skip i { font-style: normal; display: inline-block; transition: translate .35s var(--out); }
+.skip:active { scale: .95; }
+.dome-ui[data-on='true'] .skip { pointer-events: auto; }
+@media (hover: hover) { .skip:hover { background: var(--orange); border-color: var(--orange); color: #111; } .skip:hover i { translate: 0 3px; } }
 
 /* ---------- bench ---------- */
 .bench { position: fixed; inset: 0; z-index: 20; color: #fff; pointer-events: none; animation: fade .6s .35s both; }
@@ -266,6 +273,7 @@ li[data-on='true'] .vol { transform: translateZ(40px) rotateY(-78deg); }
   .cue { top: calc(100svh - 58px); padding: 12px 16px; }
   .work-track { height: 380vh; }
   .dome-ui { display: grid; justify-items: center; text-align: center; gap: 10px; padding-bottom: 30px; }
+  .dome-side { flex-direction: column; gap: 12px; }
   .dome-name { font-size: clamp(34px, 10.5vw, 48px); }
   .bench-head { top: 72px; width: auto; right: var(--edge); gap: 6px; }
   .bench-head h2 { font-size: 38px; margin: 0; } .bench-head h2 > span { display: inline; margin-right: .2em; }

@@ -1,7 +1,7 @@
 // The 3D half of the site: the dome of work, the bench, and the badge.
 // The camera never moves. It sits at the middle of the dome and the world turns around it.
 import * as THREE from 'three'
-import { clamp, coarse, mix, reduced, smooth, Spring, store, view } from '../core'
+import { clamp, coarse, lenis, mix, reduced, smooth, Spring, store, view } from '../core'
 import { atlasGrid, cells, PROJECTS } from '../data'
 import { sfx } from '../sound'
 import { Badge } from './Badge'
@@ -54,7 +54,7 @@ export class World {
   hover = -1
   private picked = -1
   private unbolt = new Spring(0, 0, 46, 13)
-  private ptr = { on: false, id: -1, x: 0, y: 0, sx: 0, sy: 0, moved: 0, mode: '' as '' | 'dome' | 'bench' | 'badge', t: 0 }
+  private ptr = { on: false, id: -1, x: 0, y: 0, sx: 0, sy: 0, moved: 0, mode: '' as '' | 'dome' | 'bench' | 'badge', t: 0, vy: 0, lt: 0 }
   private ndc = new THREE.Vector2()
   private ray = new THREE.Raycaster()
   private q = new THREE.Quaternion()
@@ -272,7 +272,7 @@ export class World {
     c.addEventListener('pointerdown', e => {
       if (e.button) return
       const p = this.ptr
-      Object.assign(p, { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, t: performance.now() })
+      Object.assign(p, { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, t: performance.now(), vy: 0, lt: performance.now() })
       const s = store.get()
       p.mode = s.open ? 'bench' : this.drive.badge > 0.3 ? 'badge' : 'dome'
       if (p.mode === 'bench') this.bench.down(e.clientX, e.clientY)
@@ -288,7 +288,16 @@ export class World {
       if (p.mode === 'dome') {
         const k = 1.25 / view.h
         this.dragYaw += dx * k
-        if (e.pointerType !== 'touch') this.dragPitch = clamp(this.dragPitch + dy * k, -0.42, 0.42)
+        const want = this.dragPitch + dy * k, lim = e.pointerType === 'touch' ? 0.26 : 0.42
+        this.dragPitch = clamp(want, -lim, lim)
+        // a finger has no wheel: once the tilt runs out, the rest of the drag scrolls the page
+        if (e.pointerType === 'touch') {
+          const over = (want - this.dragPitch) / k
+          if (over) lenis.scrollTo(lenis.scroll - over, { immediate: true, force: true })
+          const now = performance.now(), dtm = Math.max(1, now - p.lt)
+          p.vy = mix(p.vy, over ? -over / dtm : 0, 0.4)
+          p.lt = now
+        }
         this.spin = mix(this.spin, dx * k * 60, 0.35)
       } else if (p.mode === 'bench') this.bench.move(dx, dy)
       else if (p.mode === 'badge') this.badge.move(e.clientX, e.clientY)
@@ -299,14 +308,16 @@ export class World {
       p.on = false
       const tap = p.moved < 8 && performance.now() - p.t < 500 && e.type === 'pointerup'
       if (p.mode === 'dome' && tap) { const i = this.pick(e.clientX, e.clientY); if (i >= 0) this.openTile(i) }
+      // let a flick carry the page on, the way a native swipe would
+      if (p.mode === 'dome' && e.pointerType === 'touch' && Math.abs(p.vy) > 0.25 && performance.now() - p.lt < 90) lenis.scrollTo(lenis.scroll + p.vy * 320, { duration: 0.9, force: true })
       if (p.mode === 'bench') this.bench.up(tap)
       if (p.mode === 'badge') this.badge.up(tap)
     }
     addEventListener('pointermove', move, { passive: true })
     addEventListener('pointerup', up)
     addEventListener('pointercancel', up)
-    // a finger on the badge or the bench owns the gesture; anywhere else it scrolls the page
-    const hold = (e: TouchEvent) => { if (this.ptr.on && this.ptr.mode !== 'dome') e.preventDefault() }
+    // a finger on the canvas owns the gesture (the dome hands scrolling on itself)
+    const hold = (e: TouchEvent) => { if (this.ptr.on) e.preventDefault() }
     c.addEventListener('touchmove', hold, { passive: false })
   }
 
@@ -324,6 +335,10 @@ export class World {
       if (cell >= 0 && cell < cells.length) this.bench.preload(cells[cell].p)
       this.canvas.style.cursor = h >= 0 ? 'pointer' : 'grab'
     }
+
+    // fingers drive the dome and the bench; over the badge they scroll the page as usual
+    const ta = open || (d.portal > 0.9 && d.leave < 0.05) ? 'none' : 'pan-y'
+    if (this.canvas.style.touchAction !== ta) this.canvas.style.touchAction = ta
 
     // the dome turns with scroll, with the hand, and leans a little towards the pointer
     if (!this.ptr.on) { this.dragYaw += this.spin * dt; this.spin *= Math.exp(-dt * 1.9) }
