@@ -45,8 +45,8 @@ export class Spring {
 }
 
 // --- tiny shared state -------------------------------------------------------
-export type State = { open: string | null; file: boolean; hover: string | null; sound: boolean; ready: boolean }
-let state: State = { open: null, file: false, hover: null, sound: false, ready: false }
+export type State = { open: string | null; file: boolean; hover: string | null; sound: boolean; ready: boolean; dark: boolean }
+let state: State = { open: null, file: false, hover: null, sound: false, ready: false, dark: typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' }
 const subs = new Set<() => void>()
 export const store = {
   get: () => state,

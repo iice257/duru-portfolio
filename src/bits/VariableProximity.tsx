@@ -140,7 +140,7 @@ const VariableProximity = forwardRef<HTMLSpanElement, VariableProximityProps>((p
       const starts: number[] = [];
       let lastTop: number | null = null;
       words.forEach((word, index) => {
-        const top = word.getBoundingClientRect().top;
+        const top = word.offsetTop; // layout position, so a word mid-animation does not read as a new line
         if (lastTop !== null && top > lastTop + 2) starts.push(index);
         lastTop = top;
       });

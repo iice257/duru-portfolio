@@ -4,14 +4,15 @@ import { store, view } from '../core'
 import { LINKS } from '../data'
 import { gl, goHome, goto } from '../gl'
 import { useStore, useTick } from '../hooks'
-import { toggleSound } from '../sound'
+import { sfx, toggleSound } from '../sound'
+import { flipTheme } from '../theme'
 import { Seal } from './Seal'
 
 const ITEMS = [['.home', ''], ['.me', 'me'], ['.archive', 'archive'], ['.contact', 'contact']] as const
 const SOCIAL = [['X', LINKS.x], ['Ig', LINKS.instagram], ['Bē', LINKS.behance], ['in', LINKS.linkedin]] as const
 
 export function Nav() {
-  const sound = useStore(s => s.sound), open = useStore(s => s.open)
+  const sound = useStore(s => s.sound), open = useStore(s => s.open), dark = useStore(s => s.dark)
   const nav = useRef<HTMLElement>(null)
   useTick(() => {
     const n = nav.current
@@ -34,7 +35,10 @@ export function Nav() {
     <nav className="nav" ref={nav} data-open={!!open}>
       <ul>{ITEMS.map(([l, id]) => <li key={l}><a href={`#${id}`} onClick={e => { e.preventDefault(); go(id) }}>{l}</a></li>)}</ul>
       <Magnet padding={40} magnetStrength={3}>
-        <button type="button" className="nav-seal" onClick={() => go('')} aria-label="Back to the top"><Seal /></button>
+        <button type="button" className="nav-seal" data-dark={dark} aria-pressed={dark} aria-label={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}
+          onClick={e => { const r = e.currentTarget.getBoundingClientRect(); sfx.stamp(); flipTheme(r.left + r.width / 2, r.top + r.height / 2) }}>
+          <span className="flip"><Seal /></span>
+        </button>
       </Magnet>
       <div className="nav-r">
         {SOCIAL.filter(([, u]) => u).map(([l, u]) => <a key={l} href={u} target="_blank" rel="noreferrer">{l}</a>)}

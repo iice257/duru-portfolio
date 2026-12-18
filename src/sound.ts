@@ -4,7 +4,6 @@ import { store } from './core'
 let ctx: AudioContext | null = null
 let out: GainNode
 let noise: AudioBuffer
-let hiss: GainNode
 let scr: { f: BiquadFilterNode; g: GainNode }
 
 const boot = () => {
@@ -24,7 +23,6 @@ const boot = () => {
     s.connect(f).connect(g).connect(out); s.start()
     return { f, g }
   }
-  hiss = loop('highpass', 5200, 0.4).g
   scr = loop('bandpass', 900, 2.2)
 }
 
@@ -36,7 +34,7 @@ export const toggleSound = () => {
   muted = !sound
   store.set({ sound })
   if (sound) void ctx!.resume().then(() => sfx.snap())
-  else { hiss.gain.value = 0; scr.g.gain.value = 0 }
+  else scr.g.gain.value = 0
 }
 
 const on = () => ctx && store.get().sound
@@ -81,16 +79,15 @@ export const sfx = {
   snap: () => { tone(420, 180, 0.07, 0.25, 0, 'triangle'); burst(0.02, 2400, 2, 0.5) },
   stamp: () => { tone(120, 42, 0.2, 0.9); burst(0.09, 380, 0.8, 0.8); burst(0.02, 2000, 1, 0.3) },
   bounce: (v = 1) => tone(260 + v * 90, 520 + v * 120, 0.09, 0.22, 0, 'triangle'),
+  whoosh: () => { burst(0.42, 700, 0.6, 0.32); burst(0.3, 1900, 0.8, 0.16, 0.06); burst(0.5, 420, 0.5, 0.22, 0.36) },
   thud: (v = 1) => { tone(110, 50, 0.12, Math.min(0.5, v)); burst(0.04, 600, 1, Math.min(0.3, v * 0.6)) },
   /** speed of the record under the needle; 1 is normal playing speed */
   vinyl: (speed: number, hand: boolean) => {
     if (!on()) return
     const t = ctx!.currentTime
     const s = Math.abs(speed)
-    hiss.gain.setTargetAtTime(Math.min(0.02, s * 0.012), t, 0.05)
     scr.g.gain.setTargetAtTime(hand ? Math.min(0.5, s * 0.06) : 0, t, 0.012)
     scr.f.frequency.setTargetAtTime(350 + Math.min(3600, s * 260), t, 0.015)
-    if (!hand && s > 0.3 && Math.random() < 0.05) burst(0.006, 3000 + Math.random() * 2500, 4, 0.12)
   },
 }
 
