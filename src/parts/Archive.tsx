@@ -1,10 +1,10 @@
 // A wheel of photos driven by a record. Scratch the record and the photos go with it.
 import { useEffect, useRef, useState } from 'react'
 import VariableProximity from '../bits/VariableProximity'
-import { clamp, lenis, reduced, view } from '../core'
+import { clamp, lenis, reduced, store, view } from '../core'
 import { LINKS } from '../data'
 import { useSeen, useTick } from '../hooks'
-import { sfx } from '../sound'
+import { music, sfx, toggleSound } from '../sound'
 import { Mono, Ring } from './Seal'
 
 const PH: [string, number][] = [['mirror', 0.56], ['desk', 0.75], ['warning', 1.32], ['laptop', 0.56], ['watch', 0.82], ['font', 1.36], ['gym', 0.56], ['room', 0.56], ['mic', 1.3], ['plates', 0.62]]
@@ -20,6 +20,7 @@ export function Archive() {
 
   useTick(dt => {
     const q = s.current
+    music(q.v / RPM, !!seen.current && play, dt)
     if (!seen.current) { if (q.v) { q.v = 0; sfx.vinyl(0, false) } return }
     if (q.hand) { q.v = q.push / Math.max(dt, 0.001); q.a += q.push; q.push = 0 }
     else {
@@ -78,7 +79,10 @@ export function Archive() {
             <div className="disc-rot" ref={disc}><div className="label"><Ring /><Mono /></div></div>
             <div className="shine" />
           </div>
-          <button type="button" className="arm" data-play={play} onClick={() => { sfx.lock(); setPlay(!play) }} aria-label={play ? 'Lift the needle' : 'Drop the needle'}>
+          <button type="button" className="arm" data-play={play} onClick={() => {
+            // with the sound off, touching the arm means "let me hear it", so it turns the sound on rather than lifting the needle
+            if (!store.get().sound) { toggleSound(); setPlay(true) } else { sfx.lock(); setPlay(!play) }
+          }} aria-label={play ? 'Lift the needle' : 'Drop the needle'} title={play ? 'Lift the needle' : 'Drop the needle'}>
             <svg viewBox="0 0 100 260" aria-hidden="true">
               <circle cx="70" cy="34" r="27" fill="#d9d9d6" /><circle cx="70" cy="34" r="19" fill="#f4f4f2" stroke="#b9b9b5" />
               <path d="M70 34 L70 150 L38 226" fill="none" stroke="#c2c2bd" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" />

@@ -1,4 +1,4 @@
-// Every sound is made here, from noise and oscillators. Nothing is downloaded.
+// Every sound effect is made here, from noise and oscillators. The one download is the song on the record.
 import { store } from './core'
 
 let ctx: AudioContext | null = null
@@ -72,4 +72,33 @@ export const sfx = {
     scr.f.frequency.setTargetAtTime(350 + Math.min(3600, s * 260), t, 0.015)
     if (!hand && s > 0.3 && Math.random() < 0.05) burst(0.006, 3000 + Math.random() * 2500, 4, 0.12)
   },
+}
+
+// --- the song on the record ------------------------------------------------------
+let song: HTMLAudioElement | null = null
+let songGain: GainNode
+let quietFor = 0
+
+/** called every frame by the record: its speed (1 = playing speed) and whether the song should be heard */
+export const music = (speed: number, want: boolean, dt: number) => {
+  const audible = want && !!on() && speed > 0.35
+  if (!song) {
+    if (!audible) return
+    song = new Audio('/audio/back-outside.mp3')
+    song.loop = true
+    song.preload = 'auto'
+    song.preservesPitch = false
+    songGain = ctx!.createGain()
+    songGain.gain.value = 0
+    ctx!.createMediaElementSource(song).connect(songGain).connect(out)
+  }
+  const t = ctx!.currentTime
+  songGain.gain.setTargetAtTime(audible ? 0.9 : 0, t, audible ? 0.25 : 0.12)
+  if (audible) {
+    quietFor = 0
+    // the record's speed bends the song: slow it by hand and it drags, spin it and it runs
+    const rate = Math.abs(speed - 1) < 0.05 ? 1 : Math.min(2.5, Math.max(0.5, speed))
+    if (Math.abs(song.playbackRate - rate) > 0.01) song.playbackRate = rate
+    if (song.paused) void song.play().catch(() => {})
+  } else if (!song.paused && (quietFor += dt) > 1.2) song.pause()
 }
