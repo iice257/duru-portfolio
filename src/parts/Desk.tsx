@@ -113,7 +113,7 @@ export default function Desk() {
     }
   }, [ref, seen])
   return (
-    <section className="desk" ref={ref} aria-label="Things on Duru’s desk">
+    <section className="desk" ref={ref} aria-label="Things on my desk">
       <p className="desk-note">My desk, more or less. Pick things up, throw them.</p>
       {ITEMS.map((it, i) => (
         <div key={it.id} className={it.text ? 'thing bubble' : 'thing'} ref={n => { els.current[i] = n }} style={it.text ? { background: it.hue, color: it.hue === '#111' ? '#fff' : '#111' } : undefined}>

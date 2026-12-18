@@ -19,15 +19,15 @@ export function BadgeStage() {
     bio.current!.style.transform = `translate3d(0,${(1 - b) * 40}px,0)`
   })
   return (
-    <section id="me" className="me-track" ref={track} aria-label="About Duru">
+    <section id="me" className="me-track" ref={track} aria-label="About me">
       <div className="me-stage" ref={near}>
         <div className="me-type" ref={type}>
           {isNear && (view.phone ? ['WORLD', 'CLASS', 'HUMAN'] : ['WORLD', 'CLASS\u00a0HUMAN']).map(t => (
-            <div key={t}><TextPressure text={t} fontFamily="Roboto Flex Variable" fontUrl="" textColor="#111" pressureColor="#f7931e" italic={false} alpha={false} flex width={!view.phone} radius={420} idle="wave" minFontSize={20} fit={view.phone ? 0.62 : 0.6} scale /></div>
+            <div key={t}><TextPressure text={t} fontFamily="Roboto Flex Variable" fontUrl="" textColor="var(--ink)" pressureColor="#f7931e" italic={false} alpha={false} flex width={!view.phone} radius={420} idle="wave" minFontSize={20} fit={view.phone ? 0.62 : 0.6} scale /></div>
           ))}
         </div>
         <div className="me-bio" ref={bio}>
-          <p className="big"><VariableProximity label="Hi, I’m Duru." fromFontVariationSettings="'wght' 560" toFontVariationSettings="'wght' 900" radius={120} falloff="gaussian" /></p>
+          <p className="big"><VariableProximity label="Hi, I’m Chris Duru." fromFontVariationSettings="'wght' 560" toFontVariationSettings="'wght' 900" radius={120} falloff="gaussian" /></p>
           <p>I design brands, build visual identities, and turn ideas into things people can see, feel, and remember. I’m interested in the little details that make a brand feel like itself.</p>
         </div>
       </div>

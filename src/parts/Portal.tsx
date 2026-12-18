@@ -1,12 +1,19 @@
 // Hero, and the seal that opens like a camera iris into the rest of the site.
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import ClickSpark, { type ClickSparkHandle } from '../bits/ClickSpark'
+import VariableProximity from '../bits/VariableProximity'
 import { clamp, coarse, easeInOut, lenis, progress, reduced, smooth, Spring, store, view } from '../core'
 import { cells, PROJECTS } from '../data'
 import { gl, goWork, openProject } from '../gl'
 import { useTick } from '../hooks'
 import { sfx } from '../sound'
 import { Mono, Ring } from './Seal'
+
+const HEAD = 'I’m Chris Duru. I design how brands are seen, understood and remembered.'
+const BODY = [
+  'I work across brand strategy, visual identity and digital experiences, helping businesses show who they are, what they stand for and why it matters.',
+  'I take an idea from its first spark to the real world, and give the brand a voice people recognise.',
+]
 
 const N = 9, SEG = (Math.PI * 2) / N, INNER = 58
 const COLS = (() => {
@@ -24,6 +31,12 @@ export function Portal() {
   const wrap = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), spark = useRef<ClickSparkHandle>(null)
   const peek = useRef(new Spring(0, 0, 90, 11)), over = useRef(false), tilt = useRef({ x: 0, y: 0 })
   const base = useRef({ x: 0, y: 0, d: 100 })
+  const copy = useRef<HTMLDivElement>(null)
+
+  // the headline rises in word by word
+  useLayoutEffect(() => {
+    copy.current!.querySelectorAll<HTMLElement>('.copy-h [data-word]').forEach((w, i) => { w.style.animationDelay = `${0.1 + i * 0.045}s` })
+  }, [])
 
   // where the seal rests, before any transform
   useEffect(() => {
@@ -160,22 +173,27 @@ export function Portal() {
             </div>
           </div>
           <div className="hero" ref={hero}>
-            <h1 className="copy-h">{'Duru explores how design can shape the way people see, understand, and connect with brands.'.split(' ').map((w, i) => <span key={i} style={{ animationDelay: `${0.1 + i * 0.035}s` }}>{w}&nbsp;</span>)}</h1>
-            <p className="copy-p">From brand strategy to visual identity and digital experiences, my work focuses on helping businesses communicate who they are, what they stand for, and why they matter. <span>From the first spark of an idea to its expression in the real world, I create work that gives brands a distinct voice and a reason to be remembered.</span></p>
-            <img className="sig" src="/signature.webp" alt="Duru’s signature" width={1140} height={640} />
+            <div className="copy" ref={copy}>
+              <h1 className="copy-h"><VariableProximity label={HEAD} fromFontVariationSettings="'wght' 360" toFontVariationSettings="'wght' 640" radius={view.phone ? 70 : 150} falloff="gaussian" containerRef={copy} /></h1>
+              <p className="copy-p">
+                <VariableProximity label={BODY[0]} fromFontVariationSettings="'wght' 400" toFontVariationSettings="'wght' 600" fromColor="var(--grey)" toColor="var(--ink)" radius={90} falloff="gaussian" containerRef={copy} />
+                <span className="more"> <VariableProximity label={BODY[1]} fromFontVariationSettings="'wght' 400" toFontVariationSettings="'wght' 600" fromColor="var(--grey)" toColor="var(--ink)" radius={90} falloff="gaussian" containerRef={copy} /></span>
+              </p>
+            </div>
+            <img className="sig" src="/signature.webp" alt="Chris Duru’s signature" width={1140} height={640} />
           </div>
           <div className="cue" ref={cue} aria-hidden="true"><i /><i /><i /></div>
         </div>
       </section>
       <div className="gl" ref={wrap}>
-        <canvas ref={canvas} aria-label="Duru’s work on the inside of a dome" />
+        <canvas ref={canvas} aria-label="My work, on the inside of a dome" />
         <div className="gl-spark"><ClickSpark ref={spark} sparkColor="#f7931e" sparkCount={9} sparkRadius={34} sparkSize={11} duration={520} gravity={60} /></div>
       </div>
       <div className="seal-layer">
         <button type="button" className="seal" ref={seal} onPointerEnter={coarse ? undefined : enter} onPointerLeave={coarse ? undefined : leave} onFocus={enter} onBlur={leave} onClick={goWork} aria-label="Go inside: see the work">
           <span className="disc" />
           <Ring className="spin" />
-          <svg viewBox="-100 -100 200 200" aria-hidden="true"><g ref={iris}>{Array.from({ length: N }, (_, i) => <path key={i} />)}<circle r={INNER} fill="none" stroke="#111" strokeWidth=".9" /></g></svg>
+          <svg viewBox="-100 -100 200 200" aria-hidden="true"><g ref={iris}>{Array.from({ length: N }, (_, i) => <path key={i} />)}<circle r={INNER} fill="none" stroke="currentColor" strokeWidth=".9" /></g></svg>
           <span className="mono" ref={mono}><Mono /></span>
         </button>
       </div>
@@ -202,9 +220,10 @@ function blades(g: SVGGElement, ap: number, rot: number, round: number) {
     const e = g.children[k] as SVGPathElement
     const bow = ap + (INNER - ap) * 0
     e.setAttribute('d', `M${v(k, ap)} ${round > 0 ? `A${bow} ${bow} 0 0 1` : 'L'}${v(k + 1, ap)} L${v(k + 1, INNER, 1.25)} A${INNER} ${INNER} 0 0 0 ${v(k, INNER, 1.25)} Z`)
-    const li = Math.round(247 + 8 * Math.cos(rot + k * SEG + 2.2) - 5)
+    const dark = store.get().dark
+    const li = Math.round((dark ? 40 : 242) + 8 * Math.cos(rot + k * SEG + 2.2))
     e.setAttribute('fill', `rgb(${li},${li},${li - 2})`)
-    e.setAttribute('stroke', '#111')
+    e.setAttribute('stroke', dark ? '#000' : '#111')
     e.setAttribute('stroke-width', '.45')
     e.setAttribute('stroke-linejoin', 'round')
   }

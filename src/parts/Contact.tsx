@@ -5,7 +5,7 @@ import VariableProximity from '../bits/VariableProximity'
 import { coarse, view } from '../core'
 import { EMAIL } from '../data'
 import { useNear, useTick } from '../hooks'
-import { MONO_HALF } from '../mono'
+import { MONO_WORD } from '../mono'
 import { sfx } from '../sound'
 import { Game } from './Game'
 import { Seal } from './Seal'
@@ -56,10 +56,10 @@ export function Contact({ onTop }: { onTop: () => void }) {
       </section>
       <Game />
       <div className="loop" ref={loopRef}>
-        {near && <CurvedLoop marqueeText="C’est fini ✦ " speed={1.6} curveAmount={view.phone ? 120 : 190} fontSize={view.phone ? 150 : 96} fontWeight={650} separator="✦" separatorColor="#f7931e" interactive color="#111" scrollBoost={1} />}
+        {near && <CurvedLoop marqueeText="C’est fini ✦ " speed={1.6} curveAmount={view.phone ? 120 : 190} fontSize={view.phone ? 150 : 96} fontWeight={650} separator="✦" separatorColor="#f7931e" interactive scrollBoost={1} />}
       </div>
       <footer>
-        <svg className="half" viewBox="4 4 550 183" aria-hidden="true"><path d={MONO_HALF} fill="#111" fillRule="evenodd" /></svg>
+        <svg className="half" viewBox="9 9.5 330.25 83.25" role="img" aria-label="Duru"><path d={MONO_WORD} fill="currentColor" fillRule="evenodd" /></svg>
         <div className="foot">
           <p>End of transmission. Thanks for stopping by.</p>
           <button type="button" onClick={() => { sfx.snap(); onTop() }}>Back to Top ↑</button>
