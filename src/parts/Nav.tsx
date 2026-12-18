@@ -13,7 +13,7 @@ const SOCIAL = [['X', LINKS.x], ['Ig', LINKS.instagram], ['Bē', LINKS.behance],
 
 export function Nav() {
   const sound = useStore(s => s.sound), open = useStore(s => s.open), dark = useStore(s => s.dark)
-  const nav = useRef<HTMLElement>(null)
+  const nav = useRef<HTMLElement>(null), last = useRef({ y: 0, tuck: false })
   useTick(() => {
     const n = nav.current
     if (!n) return
@@ -23,6 +23,10 @@ export function Nav() {
     n.dataset.dark = String(!!(store.get().open || (w && w.portal > 0.62 && w.leave < 0.62 && y < top('me') + view.h * 2)))
     const at = y >= top('contact') - view.h * 0.5 ? 3 : y >= top('archive') - view.h * 0.5 ? 2 : y >= top('me') - 10 ? 1 : 0
     n.dataset.at = String(at)
+    // phones: reading down, the links fold to the one you're in; any scroll up opens them again
+    const l = last.current, dy = y - l.y
+    if (Math.abs(dy) > 6) { l.tuck = view.phone && dy > 0 && y > view.h * 0.6; l.y = y }
+    n.dataset.tuck = String(l.tuck)
   })
   const go = (id: string) => {
     const s = store.get()
