@@ -6,12 +6,13 @@ export const layers = rawLayers as Record<string, { w: number; h: number; layers
 export const cells = atlas.cells
 export const atlasGrid = { cols: atlas.cols, rows: atlas.rows }
 
-type Block = { title?: string; text?: string; list?: string[]; img?: string; wide?: boolean }
+type Block = { title?: string; text?: string; list?: string[]; img?: string; wide?: boolean; swatches?: [string, string][] }
 export type Project = {
   id: string
   name: string
   kind: string
   year?: string
+  type?: string
   client?: string
   lead?: string
   intro?: string
@@ -75,8 +76,29 @@ export const PROJECTS: Project[] = [
       { img: 'acadai-social' },
     ],
   },
-  { id: 'tedx', name: 'TEDx BabcockU', kind: 'Event identity' },
-  { id: 'beyond', name: 'Beyond the Canvas', kind: 'Untitled Designers Conference 2024' },
+  {
+    id: 'tedx', name: 'TEDx BabcockU', kind: 'Event identity', client: 'TEDx BabcockU', type: 'Event Identity',
+    lead: 'Red light on a black stage.',
+    intro: 'An event identity for TEDx BabcockU. The TEDx mark is left exactly as TED sets it. Everything around it is built from black and bands of red that close in from the edges, the way stage light frames a speaker before they say a word.',
+    blocks: [
+      { img: 'tedx-1' },
+      { title: 'The Frame', text: 'Stacked red stripes run in from every corner and stop short of the centre. They fade from full red to near black, so the middle of every layout stays dark and quiet for the name, a speaker or a line from a talk.' },
+      { img: 'tedx-2' },
+      { title: 'The Lockup', text: 'TEDx in red, BabcockU in white, set on one line and given the whole stage. Nothing else competes with it.' },
+      { title: 'Colour', swatches: [['#000000', 'Stage black'], ['#e00723', 'TED red'], ['#6e0511', 'Deep red'], ['#a7a7a7', 'Grey']] },
+    ],
+  },
+  {
+    id: 'beyond', name: 'Beyond the Canvas', kind: 'Untitled Designers Conference 2024', year: '2024', client: 'Untitled Designers Conference', type: 'Event Identity',
+    lead: 'Drawing outside the lines.',
+    intro: 'Beyond the Canvas was the theme of the Untitled Designers Conference 2024. The identity takes the theme literally: heavy, condensed lettering that sits like a block on the page, with a hand-drawn line that runs straight through it and keeps going.',
+    blocks: [
+      { title: 'The Lettering', text: 'Tall, tightly packed capitals with a turned Y that points forward. The words read as one solid shape before they read as letters.' },
+      { img: 'beyond-2' },
+      { title: 'The Line', text: 'A loose stroke in blues and greens weaves over and under the type, the way a pen leaves the page. The same curves drift in from the edges of every layout, so the line is never fully contained.' },
+      { title: 'Colour', swatches: [['#f9f4e9', 'Canvas'], ['#040404', 'Ink'], ['#1d83c1', 'Blue'], ['#4bcbeb', 'Sky'], ['#1a9b5b', 'Green']] },
+    ],
+  },
   { id: 'spacers', name: 'Spacers', kind: 'Lettering' },
   {
     id: 'onchain', name: 'GetEquity Onchain', kind: 'Creation of the visual identity for the sub brand of GetEquity.', year: '2026', client: 'GetEquity',

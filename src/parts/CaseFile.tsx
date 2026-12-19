@@ -5,6 +5,9 @@ import { byId, PROJECTS } from '../data'
 import { gl } from '../gl'
 import { sfx } from '../sound'
 
+/** true when a swatch is light enough to need dark text */
+const light = (hex: string) => { const n = parseInt(hex.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 150 }
+
 export default function CaseFile({ id }: { id: string }) {
   const p = byId(id)
   const box = useRef<HTMLDivElement>(null)
@@ -46,8 +49,8 @@ export default function CaseFile({ id }: { id: string }) {
           {p.client && (
             <dl>
               <div><dt>Client</dt><dd>{p.client}</dd></div>
-              <div><dt>Year</dt><dd>{p.year}</dd></div>
-              <div><dt>Type</dt><dd>Brand Design</dd></div>
+              {p.year && <div><dt>Year</dt><dd>{p.year}</dd></div>}
+              <div><dt>Type</dt><dd>{p.type ?? 'Brand Design'}</dd></div>
             </dl>
           )}
         </header>
@@ -55,7 +58,9 @@ export default function CaseFile({ id }: { id: string }) {
         <p className="intro">{p.intro ?? p.kind}</p>
         {p.blocks?.map((b, i) => b.img
           ? <figure key={i}><img src={`/case/${b.img}.webp`} alt="" loading="lazy" /></figure>
-          : <section key={i}><h3>{b.title}</h3><div>{b.text && <p>{b.text}</p>}{b.list && <ol>{b.list.map(x => <li key={x}>{x}</li>)}</ol>}</div></section>)}
+          : <section key={i}><h3>{b.title}</h3><div>{b.text && <p>{b.text}</p>}{b.list && <ol>{b.list.map(x => <li key={x}>{x}</li>)}</ol>}{b.swatches && (
+              <ul className="swatches">{b.swatches.map(([c, n]) => <li key={c} style={{ background: c }} data-light={light(c)}><b>{n}</b><span>{c}</span></li>)}</ul>
+            )}</div></section>)}
         <button type="button" className="next" onClick={() => { sfx.snap(); gl.world?.openId(next.id); store.set({ open: next.id, file: true }) }}>
           <span>Next</span><strong>{next.name}</strong>
         </button>
