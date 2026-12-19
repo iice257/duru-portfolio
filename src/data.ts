@@ -1,11 +1,3 @@
-import atlas from './atlas.json'
-import rawLayers from './layers.json'
-
-export type Layer = { f: string; label: string; x: number; y: number; w: number; h: number }
-export const layers = rawLayers as Record<string, { w: number; h: number; layers: Layer[]; colors: string[] }>
-export const cells = atlas.cells
-export const atlasGrid = { cols: atlas.cols, rows: atlas.rows }
-
 type Block = { title?: string; text?: string; list?: string[]; img?: string; wide?: boolean; swatches?: [string, string][] }
 export type Project = {
   id: string
@@ -116,19 +108,9 @@ export const PROJECTS: Project[] = [
   { id: 'genz', name: 'GenZ Techies', kind: 'Logo' },
   { id: 'delight', name: 'Delight', kind: 'Support services' },
 ]
-export const byId = (id: string) => PROJECTS.find(p => p.id === id)!
 
 export const BOOKS = [
-  { img: 'b1', title: 'Rework', c: '#0d0d0d', t: '#fff', h: 92 },
-  { img: 'b2', title: 'Logo Modernism', c: '#e0352b', t: '#fff', h: 100 },
-  { img: 'b3', title: 'Atomic Habits', c: '#f3ecdf', t: '#a8762d', h: 88 },
-  { img: 'b4', title: 'The Art of Creative Thinking', c: '#f7f7f5', t: '#d0222f', h: 90 },
-  { img: 'b5', title: 'The Brand Gap', c: '#ffffff', t: '#111', h: 85 },
-  { img: 'b6', title: 'Steal Like an Artist', c: '#161616', t: '#fff', h: 80 },
-]
+  ['b1', 'Rework'], ['b2', 'Logo Modernism'], ['b3', 'Atomic Habits'],
+  ['b4', 'The Art of Creative Thinking'], ['b5', 'The Brand Gap'], ['b6', 'Steal Like an Artist'],
+] as const
 
-export const POSTS = [
-  { title: 'You’re Lowkey More Creative When You’re Broke', text: 'Now hear me out. I’m not saying being broke is a good thing.' },
-  { title: 'The Unsexy Truth About Becoming Better', text: 'This quote hits different when you’re a designer.' },
-  { title: 'If You’re Not a Nepo Baby', text: 'Let’s be honest.. Some people are born ten steps ahead.' },
-]
