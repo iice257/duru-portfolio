@@ -178,7 +178,6 @@ export const render = (url: string) => {
     head: renderToStaticMarkup(<>
       <title>{g.title}</title>
       <meta name="description" content={g.description} />
-      <meta name="robots" content="noindex" />
       <meta name="theme-color" content="#ffffff" />
       <meta property="og:title" content={g.title} />
       <meta property="og:description" content={g.description} />
