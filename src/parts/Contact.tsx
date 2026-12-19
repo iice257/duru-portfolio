@@ -63,7 +63,7 @@ export function Contact({ onTop }: { onTop: () => void }) {
         <div className="foot">
           <p>End of transmission. Thanks for stopping by.</p>
           <button type="button" onClick={() => { sfx.snap(); onTop() }}>Back to Top ↑</button>
-          <p>Pixels placed intentionally.</p>
+          <p>Concept version. Not a live contact page.</p>
         </div>
       </footer>
     </section>

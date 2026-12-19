@@ -21,7 +21,7 @@ export type Project = {
 
 // Anything left empty here is simply not shown as a link. Fill these in when Duru sends them.
 export const LINKS = { x: '', instagram: '', behance: '', linkedin: '', substack: '', youtube: '' }
-export const EMAIL = 'christopherduru00@gmail.com'
+export const EMAIL = 'hello@example.com'
 
 export const PROJECTS: Project[] = [
   {
