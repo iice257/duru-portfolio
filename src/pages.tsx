@@ -1,54 +1,83 @@
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { BOOKS, EMAIL, LINKS, PROJECTS, type Project } from './data'
-import { MONO } from './mono'
+import { EMAIL, LINKS, PROJECTS, type Project } from './data'
 
 const SITE = 'https://chrisduru.vercel.app'
 const TITLE = 'Chris Duru, The Creative Mechanic'
-const ABOUT = 'I’m Chris Duru. I design how brands are seen, understood and remembered: brand strategy, visual identity and digital experiences.'
-const SOCIAL = ([['X', LINKS.x], ['Instagram', LINKS.instagram], ['Behance', LINKS.behance], ['LinkedIn', LINKS.linkedin], ['YouTube', LINKS.youtube]] as const).filter(([, u]) => u)
+const ABOUT = 'Duru explores how design can shape the way people see, understand, and connect with brands.'
+
+/* ---------- icons ---------- */
+const X = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+const Ig = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.4" /><circle cx="17.6" cy="6.4" r=".6" fill="currentColor" /></svg>
+const In = ({ box }: { box?: boolean }) => <svg viewBox="0 0 24 24" aria-hidden="true">
+  {box && <rect width="24" height="24" rx="2" fill="currentColor" />}
+  <path fill={box ? '#fff' : 'currentColor'} d={box
+    ? 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45z'
+    : 'M22.5 22.5h-4.2v-6.6c0-1.57-.03-3.6-2.2-3.6-2.19 0-2.52 1.71-2.52 3.48v6.72H9.37V8.9h4.04v1.86h.05c.56-1.06 1.94-2.19 3.99-2.19 4.26 0 5.05 2.81 5.05 6.46v7.47zM4.64 7.05a2.44 2.44 0 1 1 0-4.89 2.44 2.44 0 0 1 0 4.89zM6.75 22.5H2.53V8.9h4.22v13.6z'} />
+</svg>
+const Be = () => <svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17.5" textAnchor="middle" fontSize="15" fontWeight="800" fill="currentColor" fontFamily="Inter Variable, Inter, sans-serif" letterSpacing="-.5">Bē</text></svg>
+const Copy = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="8" y="8" width="12" height="12" rx="2.5" /><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" /></svg>
+const Book = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 5.5c3-1.3 6-1.3 9 .5v13c-3-1.8-6-1.8-9-.5zM21 5.5c-3-1.3-6-1.3-9 .5v13c3-1.8 6-1.8 9-.5z" /></svg>
+const Arrow = () => <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M7 17 17 7M8 7h9v9" /></svg>
+const Substack = () => <svg className="brand" viewBox="0 0 24 28" aria-hidden="true"><path fill="#ff6719" d="M24 9.6H0V6.4h24v3.2zM0 12.6V28l12-6.8L24 28V12.6H0zM24 0H0v3.2h24V0z" /></svg>
+const IgColor = ({ id }: { id: string }) => <svg className="brand" viewBox="0 0 24 24" aria-hidden="true" fill="none">
+  <defs><radialGradient id={id} cx="6" cy="25" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#fd5" /><stop offset=".35" stopColor="#ff543e" /><stop offset=".7" stopColor="#c837ab" /><stop offset="1" stopColor="#3771c8" /></radialGradient></defs>
+  <g stroke={`url(#${id})`} strokeWidth="2.2"><rect x="2" y="2" width="20" height="20" rx="6" /><circle cx="12" cy="12" r="4.6" /></g><circle cx="17.7" cy="6.3" r="1.3" fill={`url(#${id})`} />
+</svg>
+
+const SOCIAL: [string, string, () => ReactNode][] = [
+  ['X', LINKS.x, X], ['Instagram', LINKS.instagram, Ig], ['LinkedIn', LINKS.linkedin, () => <In />], ['Behance', LINKS.behance, Be],
+]
+const FOOT_SOCIAL: [string, string, () => ReactNode][] = [
+  ['X', LINKS.x, X], ['Instagram', LINKS.instagram, Ig], ['Behance', LINKS.behance, Be], ['LinkedIn', LINKS.linkedin, () => <In box />],
+]
+// an icon links out once its address is known; until then it is drawn as in the design
+const Out = ({ href, label, className, children }: { href: string; label: string; className?: string; children: ReactNode }) => href
+  ? <a className={className} href={href} target="_blank" rel="noreferrer" aria-label={label}>{children}</a>
+  : <span className={className} title={label}>{children}</span>
 
 /* ---------- shared ---------- */
-const Seal = ({ id, className = '' }: { id: string; className?: string }) => (
+const Seal = ({ className = '', eager }: { className?: string; eager?: boolean }) => (
   <span className={`seal ${className}`} aria-hidden="true">
-    <svg className="ring" viewBox="0 0 200 200">
-      <path id={id} d="M100 100 m-80 0 a80 80 0 1 1 160 0 a80 80 0 1 1 -160 0" fill="none" />
-      <text fontSize="15.2" textLength="496"><textPath href={`#${id}`}>THE CREATIVE MECHANIC · WORLD CLASS HUMAN · </textPath></text>
-    </svg>
-    <svg className="mono" viewBox="0 0 196 196"><path fill="currentColor" fillRule="evenodd" d={MONO} /></svg>
+    <img className="ring" src="/seal-ring.svg" alt="" width={200} height={200} loading={eager ? 'eager' : 'lazy'} />
+    <img src="/seal-mark.svg" alt="" width={200} height={200} loading={eager ? 'eager' : 'lazy'} />
   </span>
 )
 
 const Nav = ({ at }: { at: string }) => (
-  <header className="nav wrap">
-    <nav aria-label="Main">
-      {[['home', '/'], ['me', '/me'], ['archive', '/archive'], ['contact', '#contact']].map(([l, u]) =>
-        <a key={l} href={u} aria-current={at === u ? 'page' : undefined}>.{l}</a>)}
-    </nav>
-    <a className="stamp" href="/" aria-label="Chris Duru, home"><Seal id="nav-ring" /></a>
+  <header className="nav">
+    <a href="/" aria-current={at === '/' ? 'page' : undefined}>.home</a>
+    <a href="/bio" aria-current={at === '/bio' ? 'page' : undefined}>.bio</a>
+    <a className="stamp" href="/" aria-label="Chris Duru, home"><Seal eager /></a>
+    <a href="/archive" aria-current={at === '/archive' ? 'page' : undefined}>.archive</a>
+    {SOCIAL.map(([l, u, I]) => <Out key={l} className="icon" href={u} label={l}><I /></Out>)}
   </header>
 )
 
 const Foot = () => (
   <footer>
+    <section className="drop" aria-label="Drop game">
+      <output className="score" aria-live="polite">0</output>
+      <p className="hint">Click anywhere to drop!</p>
+      <img className="ball" src="/seal.svg" alt="" width={36} height={36} loading="lazy" />
+      <span className="paddle" />
+      <canvas aria-hidden="true" />
+    </section>
     <section id="contact" className="reach" aria-label="Contact">
-      <div className="wrap">
+      <div>
         <h2>Reach out</h2>
-        <p>
-          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          <button type="button" data-copy={EMAIL}><span>Copy</span></button>
-        </p>
-        {SOCIAL.length > 0 && <ul>{SOCIAL.map(([l, u]) => <li key={l}><a href={u} target="_blank" rel="noreferrer">{l}</a></li>)}</ul>}
+        <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a><button type="button" data-copy={EMAIL} aria-label="Copy email address"><Copy /><span className="sr">Copy</span></button></p>
       </div>
+      <ul>{FOOT_SOCIAL.map(([l, u, I]) => <li key={l}><Out href={u} label={l}><I /></Out></li>)}</ul>
     </section>
     <section className="end">
-      <p className="tag">c’est fini</p>
+      <p className="tag">c'est fini</p>
       <p className="bye">End of transmission.<br />Thanks for stopping by.</p>
-      <Seal id="end-ring" />
+      <Seal />
     </section>
-    <div className="base wrap">
-      <p>© 2026 Chris Duru</p>
-      <a href="#top">↑ Back to Top</a>
+    <div className="base">
+      <p><img src="/signature.webp" alt="" width={1140} height={640} loading="lazy" />© 2026.</p>
+      <a href="#top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 19V5M6 11l6-6 6 6" /></svg>Back to Top</a>
       <p>Pixels placed intentionally. Bugs placed accidentally.</p>
     </div>
   </footer>
@@ -65,17 +94,30 @@ const Tile = ({ p, i }: { p: Project; i: number }) => {
 
 const Home = () => (
   <main>
-    <section className="hero wrap">
+    <section className="hero">
       <div>
-        <h1>I’m Chris Duru. I design how brands are seen, understood and remembered.</h1>
-        <p>I work across brand strategy, visual identity and digital experiences, helping businesses show who they are, what they stand for and why it matters.</p>
+        <h1>Duru explores how design can shape the way people see, understand, and connect with brands.</h1>
+        <p>My work focuses on helping brands communicate who they are, and why they matter. From concept to launch, my work spans web, mobile, and design systems, I create work that gives brands a distinct voice and a reason to be remembered.</p>
       </div>
       <div className="mark">
         <img src="/signature.webp" alt="" width={1140} height={640} />
-        <Seal id="hero-ring" className="turn" />
+        <Seal className="turn" eager />
       </div>
+      <a className="down" href="#work" aria-label="See the work">
+        <svg viewBox="0 0 24 30" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="m6 4 6 5 6-5" opacity=".2" /><path d="m6 12 6 5 6-5" opacity=".35" /><path d="m6 20 6 5 6-5" /></svg>
+      </a>
     </section>
-    <section aria-label="Selected work"><ul className="work">{PROJECTS.map((p, i) => <Tile key={p.id} p={p} i={i} />)}</ul></section>
+    <section id="work" aria-label="Selected work"><ul className="work">{PROJECTS.map((p, i) => <Tile key={p.id} p={p} i={i} />)}</ul></section>
+    <section className="logos" aria-label="Clients">
+      <div><img src="/logos.webp" alt="Gada, UDC 2024, TEDx BabcockU, GetEquity, The Unserious Tech Show, AcadAI" width={1769} height={108} loading="lazy" /><img src="/logos.webp" alt="" width={1769} height={108} loading="lazy" /></div>
+    </section>
+    <section className="yt">
+      <img className="sig" src="/signature.webp" alt="" width={1140} height={640} loading="lazy" />
+      <ul>{[0, 1, 2].map(i => <li key={i}><Out href={LINKS.youtube} label="Watch on YouTube"><img src="/yt.webp" alt="Pov you got the new DJI Mic" width={578} height={455} loading="lazy" /></Out></li>)}</ul>
+      <h2>.youtube</h2>
+      <p>A collection of videos I’ve made and shared on YouTube, documenting my ideas, creative process, and little observations about life.</p>
+      <Out className="btn" href={LINKS.youtube} label="YouTube">check it out</Out>
+    </section>
   </main>
 )
 
@@ -118,45 +160,81 @@ const Case = ({ p }: { p: Project }) => {
   )
 }
 
-/* ---------- me ---------- */
-// where each thing sits in his layout: left, top and width as a share of the page width, then rotation
-const THINGS: [string, number, number, number, number, number, number][] = [
-  ['bible', 7.6, 25.8, 14.2, 0, 313, 248], ['camera', 23.8, 26, 11.4, 0, 242, 205], ['bangs', 54.6, 30.3, 5.2, 0, 117, 123],
-  ['headphones', 62.2, 27.2, 9.3, 0, 203, 306], ['love', 75.4, 29.6, 10.3, 0, 230, 244], ['clapper', 12.1, 42.9, 8.4, 0, 183, 192],
-  ['figma', 27.8, 45.6, 6.4, 0, 147, 160], ['stack', 41.8, 29, 9.8, 0, 215, 259], ['ball', 36.2, 39, 10.1, 0, 220, 220],
-  ['polaroid', 71, 41.6, 22, 15, 490, 573], ['box', 69.8, 40.6, 8, 0, 168, 180],
-]
-const at = (x: number, y: number, w: number, r: number) => ({ left: `${x}%`, top: `${y / 0.72}%`, width: `${w}%`, rotate: `${r}deg` })
-
-const Me = () => (
-  <main className="me">
-    <h1 className="wrap">Hi, I’m Duru. I design brands, build visual identities, and turn ideas into things people can see, feel, and remember. I’m interested in the little details that make a brand feel like itself, from the strategy behind an idea to the typography, visuals, and experiences that bring it to life.</h1>
-    <div className="desk">
-      <figure style={at(30.6, 2.2, 22.5, 15)}><img src="/desk/portrait.webp" alt="Chris Duru" width={640} height={760} /></figure>
-      {THINGS.map(([n, x, y, w, r, iw, ih]) => <img key={n} src={`/desk/${n}.webp`} alt="" width={iw} height={ih} style={at(x, y, w, r)} />)}
-      <img className="sig" src="/signature.webp" alt="" width={1140} height={640} style={at(43.5, 17, 27.5, 0)} />
-    </div>
-    <section className="books wrap">
-      <h2>Currently inspired by</h2>
-      <ul>{BOOKS.map(([n, t]) => <li key={n}><img src={`/desk/${n}.webp`} alt={t} width={248} height={309} loading="lazy" /></li>)}</ul>
+/* ---------- bio ---------- */
+const Bio = () => (
+  <main className="bio">
+    <section className="intro">
+      <div className="pics">
+        <img className="wide" src="/bio/desk.webp" alt="Duru at his desk" width={990} height={675} />
+        <img src="/bio/face.webp" alt="Portrait of Chris Duru" width={495} height={676} />
+        <img src="/bio/vibe.webp" alt="A laptop playing a .0x vibe playlist" width={494} height={676} />
+        <img src="/bio/screen.webp" alt="His monitor and tablet" width={495} height={676} loading="lazy" />
+        <img src="/bio/keys.webp" alt="A laptop keyboard and a DJI drive" width={494} height={676} loading="lazy" />
+      </div>
+      <div className="words">
+        <p>I’m a designer who enjoys making things, figuring out how they work, and finding better ways to bring ideas to life. My interests span across branding, digital product design, and everything in between. I like work that makes people think, feel something, or simply see things a little differently.</p>
+        <p>Over time, I’ve found myself exploring different sides of creativity, picking up new skills, working with interesting people, and learning that sometimes the best ideas come from places you least expect.</p>
+        <p>When I’m not designing, I’m probably filming something, editing a video I promised myself I'd finish days ago, watching YouTube, experimenting with random creative ideas, convincing myself that my next side project is <strong>the one</strong> or getting unnecessarily invested in a random topic. I enjoy good stories, meaningful conversations, and occasionally doing absolutely nothing.</p>
+        <div className="things">
+          <img src="/bio/things.webp" alt="A camera, a message from Tunde Onakoya saying your work is amazing, a Bible, a basketball and a clapperboard" width={475} height={185} />
+          <img className="sig" src="/signature.webp" alt="" width={1140} height={640} />
+        </div>
+      </div>
+    </section>
+    <section className="shelf">
+      <h2>Currently Inspired by</h2>
+      <img src="/bio/shelf.webp" alt="Rework, Logo Modernism, Atomic Habits, The Art of Creative Thinking, The Brand Gap and Steal Like an Artist on two shelves" width={1005} height={730} loading="lazy" />
     </section>
   </main>
 )
 
 /* ---------- archive ---------- */
-const PHOTOS: [string, string, number, number][] = [
-  ['desk', 'A desk lit by two screens', 703, 939], ['warning', 'A framed sign: due dates are closer than they appear', 648, 490], ['watch', 'A watch over a laptop keyboard', 473, 573],
-  ['mirror', 'Duru in a gold mirror', 337, 601], ['font', 'The word font, handwritten on paper', 461, 339], ['laptop', 'A laptop on a dark desk', 480, 854],
-  ['gym', 'Duru at the gym', 253, 450], ['room', 'A laptop playing music', 620, 1104], ['plates', 'Gym plates from below', 272, 436],
+type Entry = { kind: 'substack' | 'ig'; title: string; body: ReactNode; img: string; alt: string }
+const ENTRIES: Entry[] = [
+  { kind: 'substack', title: 'This Strange, Shared Thing Called Life.', img: 'seal', alt: 'The Duru seal over an orange and blue blur',
+    body: <p>Life is a strange arrangement of contrasts. It’s unsettling when you really think about it — that in the same room, at the same table, in the same moment, there can be people living entirely different realities. One person is frustrated about missing a vacation flight. Another is quietly calculating how to survive the week without food. Both are present. Both are breathing. Both are...</p> },
+  { kind: 'substack', title: 'You’re Lowkey More Creative When ...', img: 'guitar', alt: 'A man playing guitar on the steps, in black and white',
+    body: <p>Now hear me out.<br />I’m not saying being broke is a good thing. I’m not romanticizing financial struggle or pretending that having money isn’t better than being broke.<br />What I am saying is that some of the craziest bursts of creativity seem to happen when you’re “unbelievably solid”.</p> },
+  { kind: 'substack', title: 'The Unsexy Truth About Becoming ...', img: 'seal', alt: 'The Duru seal over an orange and blue blur',
+    body: <p><em>“The secret to your future is hidden in your daily routine.”</em> <strong>– Mark Bowser</strong><br />This quote hits different when you’re a designer <em>(like me 🙃)</em>.<br />Because in this field, talent is nice… but routine is everything.<br />Your future portfolio is being built in the quiet hours.<br />Your future confidence is being shaped in the messy drafts.</p> },
+  { kind: 'ig', title: 'Building a brand from Scratch', img: 'brand', alt: 'Duru at his desk: the plan for today is to build a brand from absolutely nothing',
+    body: <p>What does it take to build a brand from absolutely nothing? From finding the right name to shaping its personality and visual identity, I take you through my creative process of turning a simple idea into a fully realised brand.</p> },
+  { kind: 'ig', title: 'Its just a small Problem', img: 'cash', alt: 'Duru behind three dollar signs',
+    body: <p>Ever wondered why adding something to your cart feels so satisfying? A look into the psychology and subtle design decisions behind the “Add to Cart” button, and how something so simple can influence what we buy, how we shop, and why we keep coming back for more.</p> },
 ]
+
 const Archive = () => (
   <main className="archive">
-    <h1 className="wrap">Things I’ve seen, made and kept along the way.</h1>
-    <ul className="wrap photos">{PHOTOS.map(([n, alt, w, h]) => <li key={n}><img src={`/photos/${n}.webp`} alt={alt} width={w} height={h} loading="lazy" /></li>)}</ul>
+    <section className="ahead">
+      <div>
+        <h1>Things I've written, things I've made, and things I couldn't keep to myself.</h1>
+        <p>A collection of thoughts, writeups, videos, and things I find interesting enough to share.</p>
+        <p>Some are about design. Others are about life. Most are just me trying to make sense of the world, one thought at a time. <strong>Consider this a window into my mind.</strong></p>
+      </div>
+      <figure>
+        <figcaption>- Currently listening to:<br />Back Outside by BNXN</figcaption>
+        <img src="/archive/vinyl.webp" alt="A record player with the Duru seal on the label" width={466} height={510} />
+      </figure>
+    </section>
+    <ul className="entries">
+      {ENTRIES.map((e, i) => (
+        <li key={i}>
+          <img src={`/archive/${e.img}.webp`} alt={e.alt} width={960} height={655} loading={i ? 'lazy' : 'eager'} decoding="async" />
+          <div>
+            {e.kind === 'substack' ? <Substack /> : <IgColor id={`ig${i}`} />}
+            <h2>{e.title}</h2>
+            {e.body}
+            <Out className="more-link" href={e.kind === 'substack' ? LINKS.substack : LINKS.instagram} label={e.kind === 'substack' ? 'Substack' : 'Instagram'}>
+              {e.kind === 'substack' ? <>Read full writeup on Substack <Book /></> : <>Watch full video on IG <Ig /></>}<Arrow />
+            </Out>
+          </div>
+        </li>
+      ))}
+    </ul>
   </main>
 )
 
-const Missing = () => <main className="archive"><h1 className="wrap">That page isn’t here. <a href="/">Back to the work →</a></h1></main>
+const Missing = () => <main className="missing"><h1>That page isn’t here. <a href="/">Back to the work →</a></h1></main>
 
 /* ---------- routes ---------- */
 type Page = { status: number; title: string; description: string; path: string; body: ReactNode }
@@ -164,12 +242,12 @@ const route = (path: string): Page => {
   const p = PROJECTS.find(x => x.lead && path === `/work/${x.id}`)
   if (p) return { status: 200, title: `${p.name}, by Chris Duru`, description: `${p.lead} ${p.kind}`, path, body: <Case p={p} /> }
   if (path === '/') return { status: 200, title: TITLE, description: ABOUT, path, body: <Home /> }
-  if (path === '/me') return { status: 200, title: 'About Chris Duru', description: ABOUT, path, body: <Me /> }
-  if (path === '/archive') return { status: 200, title: 'Archive, Chris Duru', description: 'Photos from Chris Duru.', path, body: <Archive /> }
+  if (path === '/bio') return { status: 200, title: 'Bio, Chris Duru', description: 'I’m a designer who enjoys making things, figuring out how they work, and finding better ways to bring ideas to life.', path, body: <Bio /> }
+  if (path === '/archive') return { status: 200, title: 'Archive, Chris Duru', description: 'Things I’ve written, things I’ve made, and things I couldn’t keep to myself.', path, body: <Archive /> }
   return { status: 404, title: 'Page not found, Chris Duru', description: ABOUT, path: '/', body: <Missing /> }
 }
 
-export const paths = ['/', '/me', '/archive', ...PROJECTS.filter(p => p.lead).map(p => `/work/${p.id}`), '/404']
+export const paths = ['/', '/bio', '/archive', ...PROJECTS.filter(p => p.lead).map(p => `/work/${p.id}`), '/404']
 export const render = (url: string) => {
   const g = route(url.replace(/(.)\/$/, '$1'))
   return {

@@ -106,11 +106,7 @@ export const PROJECTS: Project[] = [
     ],
   },
   { id: 'genz', name: 'GenZ Techies', kind: 'Logo' },
-  { id: 'delight', name: 'Delight', kind: 'Support services' },
+  { id: 'kanso', name: 'KANSO', kind: 'Brand Identity' },
 ]
 
-export const BOOKS = [
-  ['b1', 'Rework'], ['b2', 'Logo Modernism'], ['b3', 'Atomic Habits'],
-  ['b4', 'The Art of Creative Thinking'], ['b5', 'The Brand Gap'], ['b6', 'Steal Like an Artist'],
-] as const
 
