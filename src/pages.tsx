@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import type React from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { EMAIL, LINKS, PROJECTS, type Project } from './data'
 
@@ -37,6 +38,16 @@ const Out = ({ href, label, className, children }: { href: string; label: string
   : <span className={className} title={label}>{children}</span>
 
 /* ---------- shared ---------- */
+// each word rides up out of its own mask, one after another
+const Words = ({ text, from = 0 }: { text: string; from?: number }) => <>{text.split(' ').map((w, i) => <Fragment key={i}><span className="w"><span style={{ '--i': from + i } as React.CSSProperties}>{w}</span></span>{' '}</Fragment>)}</>
+
+const Splash = () => (
+  <div className="splash" aria-hidden="true">
+    <div className="sign"><img src="/signature.webp" alt="" width={1140} height={640} /><Seal eager /></div>
+    <span className="yr">2026</span>
+    <i />
+  </div>
+)
 const Seal = ({ className = '', eager }: { className?: string; eager?: boolean }) => (
   <span className={`seal ${className}`} aria-hidden="true">
     <img className="ring" src="/seal-ring.svg" alt="" width={200} height={200} loading={eager ? 'eager' : 'lazy'} />
@@ -50,15 +61,19 @@ const Nav = ({ at }: { at: string }) => (
     <a href="/bio" aria-current={at === '/bio' ? 'page' : undefined}>.bio</a>
     <a className="stamp" href="/" aria-label="Chris Duru, home"><Seal eager /></a>
     <a href="/archive" aria-current={at === '/archive' ? 'page' : undefined}>.archive</a>
-    {SOCIAL.map(([l, u, I]) => <Out key={l} className="icon" href={u} label={l}><I /></Out>)}
+    <div className="contact">
+      <a className="label" href="#contact">.contact</a>
+      <span className="icons">{SOCIAL.map(([l, u, I]) => <Out key={l} href={u} label={l}><I /></Out>)}</span>
+    </div>
   </header>
 )
 
 const Foot = () => (
   <footer>
-    <section className="drop" aria-label="Drop game">
+    <section className="drop" aria-label="Drop game: click to drop the seal, keep it bouncing with the board" tabIndex={0}>
       <output className="score" aria-live="polite">0</output>
       <p className="hint">Click anywhere to drop!</p>
+      <p className="keys">Move to catch · Drag on touch · ← → on keyboard</p>
       <img className="ball" src="/seal.svg" alt="" width={36} height={36} loading="lazy" />
       <span className="paddle" />
       <canvas aria-hidden="true" />
@@ -72,7 +87,7 @@ const Foot = () => (
     </section>
     <section className="end">
       <p className="tag">c'est fini</p>
-      <p className="bye">End of transmission.<br />Thanks for stopping by.</p>
+      <p className="bye" data-reveal><span className="line"><Words text="End of transmission." /></span><span className="line"><Words text="Thanks for stopping by." from={3} /></span></p>
       <Seal />
     </section>
     <div className="base">
@@ -96,7 +111,7 @@ const Home = () => (
   <main>
     <section className="hero">
       <div>
-        <h1>Duru explores how design can shape the way people see, understand, and connect with brands.</h1>
+        <h1 data-reveal className="now"><Words text="Duru explores how design can shape the way people" /><br className="br" /><Words text="see, understand, and connect with brands." from={9} /></h1>
         <p>My work focuses on helping brands communicate who they are, and why they matter. From concept to launch, my work spans web, mobile, and design systems, I create work that gives brands a distinct voice and a reason to be remembered.</p>
       </div>
       <div className="mark">
@@ -109,7 +124,7 @@ const Home = () => (
     </section>
     <section id="work" aria-label="Selected work"><ul className="work">{PROJECTS.map((p, i) => <Tile key={p.id} p={p} i={i} />)}</ul></section>
     <section className="logos" aria-label="Clients">
-      <div><img src="/logos.webp" alt="Gada, UDC 2024, TEDx BabcockU, GetEquity, The Unserious Tech Show, AcadAI" width={1769} height={108} loading="lazy" /><img src="/logos.webp" alt="" width={1769} height={108} loading="lazy" /></div>
+      <div><img src="/logos.svg" alt="Gada, UDC 2024, TEDx BabcockU, GetEquity, The Unserious Tech Show, AcadAI, Gourmet Twist" width={2005} height={111} loading="lazy" /><img src="/logos.svg" alt="" width={2005} height={111} loading="lazy" /></div>
     </section>
     <section className="yt">
       <img className="sig" src="/signature.webp" alt="" width={1140} height={640} loading="lazy" />
@@ -163,6 +178,7 @@ const Case = ({ p }: { p: Project }) => {
 /* ---------- bio ---------- */
 const Bio = () => (
   <main className="bio">
+    <div className="scroller">
     <section className="intro">
       <div className="pics">
         <img className="wide" src="/bio/desk.webp" alt="Duru at his desk" width={990} height={675} />
@@ -185,6 +201,7 @@ const Bio = () => (
       <h2>Currently Inspired by</h2>
       <img src="/bio/shelf.webp" alt="Rework, Logo Modernism, Atomic Habits, The Art of Creative Thinking, The Brand Gap and Steal Like an Artist on two shelves" width={1005} height={730} loading="lazy" />
     </section>
+    </div>
   </main>
 )
 
@@ -213,7 +230,8 @@ const Archive = () => (
       </div>
       <figure>
         <figcaption>- Currently listening to:<br />Back Outside by BNXN</figcaption>
-        <img src="/archive/vinyl.webp" alt="A record player with the Duru seal on the label" width={466} height={510} />
+        <img src="/archive/vinyl.webp" alt="A record player with the Duru seal on the label, spinning" width={466} height={510} />
+        <span className="label" aria-hidden="true"><img src="/archive/vinyl.webp" alt="" width={466} height={510} /></span>
       </figure>
     </section>
     <ul className="entries">
@@ -252,8 +270,9 @@ export const render = (url: string) => {
   const g = route(url.replace(/(.)\/$/, '$1'))
   return {
     status: g.status,
-    body: renderToStaticMarkup(<div id="top"><Nav at={g.path} />{g.body}<Foot /></div>),
+    body: renderToStaticMarkup(<div id="top"><Splash /><Nav at={g.path} />{g.body}<Foot /></div>),
     head: renderToStaticMarkup(<>
+      <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{sessionStorage.getItem('duru')?document.documentElement.classList.add('seen'):sessionStorage.setItem('duru','1')}catch(e){}" }} />
       <title>{g.title}</title>
       <meta name="description" content={g.description} />
       <meta name="theme-color" content="#ffffff" />
